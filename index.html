@@ -57,18 +57,20 @@
             gap: 15px;
         }
 
-        .header-branding {
+        .header-left {
             display: flex;
-            align-items: center;
-            gap: 16px;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
         }
 
         .header-logo {
-            width: 48px;
-            height: 48px;
-            border-radius: 10px;
+            width: 96px;
+            height: 96px;
+            border-radius: 14px;
             object-fit: cover;
             border: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .header-titles h1 { font-size: 20px; margin: 0 0 4px 0; color: var(--accent-blue); }
@@ -246,20 +248,20 @@
         
         <!-- Header -->
         <div class="header-panel">
-            <div class="header-branding">
-                <img src="icon.jpg" class="header-logo" alt="App Mascot" onerror="this.style.display='none'">
+            <div class="header-left">
                 <div class="header-titles">
                     <h1>Math Sandbox</h1>
                     <p>Master math families at your own pace</p>
                 </div>
+                <div class="header-stats">
+                    <div class="badge">Solved: <span id="uiSolved">0</span></div>
+                    <div class="badge streak">Streak: <span id="uiStreak">0</span></div>
+                    <div class="badge streak">Best: <span id="uiBest">0</span></div>
+                    <button class="btn-header btn-music" id="btnToggleMusic" onclick="toggleMusic()">🎵 Music: Off</button>
+                    <button class="btn-header" onclick="toggleModal(true)">⚙️ Settings</button>
+                </div>
             </div>
-            <div class="header-stats">
-                <div class="badge">Solved: <span id="uiSolved">0</span></div>
-                <div class="badge streak">Streak: <span id="uiStreak">0</span></div>
-                <div class="badge streak">Best: <span id="uiBest">0</span></div>
-                <button class="btn-header btn-music" id="btnToggleMusic" onclick="toggleMusic()">🎵 Music: Off</button>
-                <button class="btn-header" onclick="toggleModal(true)">⚙️ Settings</button>
-            </div>
+            <img src="icon.jpg" class="header-logo" alt="App Mascot" onerror="this.style.display='none'">
         </div>
 
         <div id="goalBanner">🎯 Goal Reached!</div>
