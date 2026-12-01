@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Math Sandbox</title>
+    
+    <!-- Desktop & Mobile Web Icons -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    
     <style>
         :root {
             --bg-main: #121212;
@@ -50,6 +55,20 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 15px;
+        }
+
+        .header-branding {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
         }
 
         .header-titles h1 { font-size: 20px; margin: 0 0 4px 0; color: var(--accent-blue); }
@@ -142,6 +161,22 @@
         }
         .break-timer-display.done { color: var(--success); }
 
+        .break-mascot {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
         /* Goal Banner */
         #goalBanner {
             display: none;
@@ -211,9 +246,12 @@
         
         <!-- Header -->
         <div class="header-panel">
-            <div class="header-titles">
-                <h1>Math Sandbox</h1>
-                <p>Master math families at your own pace</p>
+            <div class="header-branding">
+                <img src="icon.png" class="header-logo" alt="App Mascot" onerror="this.style.display='none'">
+                <div class="header-titles">
+                    <h1>Math Sandbox</h1>
+                    <p>Master math families at your own pace</p>
+                </div>
             </div>
             <div class="header-stats">
                 <div class="badge">Solved: <span id="uiSolved">0</span></div>
@@ -323,10 +361,11 @@
     <!-- Break Timer Modal -->
     <div class="modal-overlay" id="breakModal">
         <div class="modal-content" style="text-align: center;">
-            <div class="modal-header" style="justify-content: center;">
+            <div class="modal-header" style="justify-content: center; margin-bottom: 12px;">
                 <h2>🧘 Time for a Quick Break!</h2>
             </div>
-            <p id="breakMessage" style="color: var(--text-muted); font-size: 16px; margin-bottom: 10px;"></p>
+            <img src="icon.png" class="break-mascot" alt="Mascot Resting" onerror="this.style.display='none'">
+            <p id="breakMessage" style="color: var(--text-muted); font-size: 16px; margin: 0 0 10px 0;"></p>
             <div id="breakTimerDisplay" class="break-timer-display">2:00</div>
             <button class="btn-submit" id="btnEndBreak" onclick="endBreakTimer()" style="margin-top: 16px;">Skip Break</button>
         </div>
