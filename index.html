@@ -146,7 +146,7 @@
 
         /* Main App Styles */
         .panel { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
-        .section-label { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+        .section-label { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
         
         .segmented-control { display: flex; background-color: #09090b; border: 1px solid var(--border-color); border-radius: 24px; overflow: hidden; margin-bottom: 24px; }
         .segment-btn { flex: 1; padding: 12px; background: none; border: none; color: var(--text-muted); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
@@ -224,8 +224,8 @@
             </div>
             
             <div class="section-label">
-                <span>Number Family</span>
-                <span id="currentFamilyLabel" style="color: white; font-weight: bold;">4s</span>
+                <span>Number Families</span>
+                <span id="currentFamilyLabel" style="color: white; font-weight: bold; text-align: right;">4s</span>
             </div>
             <div class="family-list" id="familyList"></div>
 
@@ -311,7 +311,7 @@
     <script>
         // State & Tracking
         let currentOperation = 'multiply';
-        let currentFamily = 4; // 'all' or integer
+        let selectedFamilies = new Set([4]);
         let correctAnswer = 0;
         let num1 = 0;
         let num2 = 0;
@@ -343,7 +343,6 @@
             const music = document.getElementById('bgMusic');
             const btn = document.getElementById('btnToggleMusic');
             
-            // Set volume to a gentle 30%
             music.volume = 0.3;
 
             if (isMusicPlaying) {
@@ -378,7 +377,12 @@
             goals.sessionStreak = parseInt(document.getElementById('settingSessionStreak').value);
             goals.breakStreak = parseInt(document.getElementById('settingBreakStreak').value);
             
-            if (currentFamily !== 'all' && currentFamily > maxMultiplier) currentFamily = maxMultiplier;
+            // Remove any selected families higher than the new max
+            for (let f of Array.from(selectedFamilies)) {
+                if (f > maxMultiplier) selectedFamilies.delete(f);
+            }
+            if (selectedFamilies.size === 0) selectedFamilies.add(maxMultiplier);
+
             buildFamilyList();
             toggleModal(false);
             generateProblem();
@@ -390,22 +394,65 @@
             
             for (let i = 1; i <= maxMultiplier; i++) {
                 const btn = document.createElement('button');
-                btn.className = `family-btn ${i === currentFamily ? 'active' : ''}`;
+                btn.className = `family-btn ${selectedFamilies.has(i) ? 'active' : ''}`;
+                btn.dataset.family = i;
                 btn.innerText = `${i}s`;
-                btn.onclick = () => setFamily(i, btn);
+                btn.onclick = () => toggleFamily(i);
                 familyList.appendChild(btn);
             }
 
             const allBtn = document.createElement('button');
-            allBtn.className = `family-btn ${currentFamily === 'all' ? 'active' : ''}`;
+            allBtn.id = 'allFamilyBtn';
+            allBtn.className = `family-btn ${selectedFamilies.size === maxMultiplier ? 'active' : ''}`;
             allBtn.style.width = 'auto';
             allBtn.style.padding = '0 16px';
             allBtn.style.borderRadius = '20px';
             allBtn.innerText = `All`;
-            allBtn.onclick = () => setFamily('all', allBtn);
+            allBtn.onclick = selectAllFamilies;
             familyList.appendChild(allBtn);
 
-            document.getElementById('currentFamilyLabel').innerText = currentFamily === 'all' ? 'All' : `${currentFamily}s`;
+            updateFamilyUI();
+        }
+
+        function toggleFamily(num) {
+            if (selectedFamilies.has(num)) {
+                // Prevent deselecting the last remaining family
+                if (selectedFamilies.size > 1) {
+                    selectedFamilies.delete(num);
+                }
+            } else {
+                selectedFamilies.add(num);
+            }
+            updateFamilyUI();
+            generateProblem();
+        }
+
+        function selectAllFamilies() {
+            for (let i = 1; i <= maxMultiplier; i++) {
+                selectedFamilies.add(i);
+            }
+            updateFamilyUI();
+            generateProblem();
+        }
+
+        function updateFamilyUI() {
+            const buttons = document.querySelectorAll('#familyList .family-btn[data-family]');
+            buttons.forEach(btn => {
+                const val = parseInt(btn.dataset.family, 10);
+                btn.classList.toggle('active', selectedFamilies.has(val));
+            });
+
+            const allBtn = document.getElementById('allFamilyBtn');
+            const isAllSelected = selectedFamilies.size === maxMultiplier;
+            if (allBtn) allBtn.classList.toggle('active', isAllSelected);
+
+            const labelEl = document.getElementById('currentFamilyLabel');
+            if (isAllSelected) {
+                labelEl.innerText = 'All';
+            } else {
+                const sorted = Array.from(selectedFamilies).sort((a, b) => a - b);
+                labelEl.innerText = sorted.map(n => `${n}s`).join(', ');
+            }
         }
 
         function setOperation(op) {
@@ -414,15 +461,6 @@
             tabs[0].className = `segment-btn ${op === 'multiply' ? 'active' : ''}`;
             tabs[1].className = `segment-btn ${op === 'divide' ? 'active' : ''}`;
             tabs[2].className = `segment-btn ${op === 'mixed' ? 'active' : ''}`;
-            generateProblem();
-        }
-
-        function setFamily(family, btnElement) {
-            currentFamily = family;
-            document.getElementById('currentFamilyLabel').innerText = family === 'all' ? 'All' : `${family}s`;
-            const buttons = document.getElementById('familyList').children;
-            for (let btn of buttons) btn.classList.remove('active');
-            btnElement.classList.add('active');
             generateProblem();
         }
 
@@ -436,7 +474,8 @@
             let opToUse = currentOperation === 'mixed' ? (Math.random() > 0.5 ? 'multiply' : 'divide') : currentOperation;
             const varyBlank = document.getElementById('toggleBlank').checked;
             
-            num1 = (currentFamily === 'all') ? getRandomInt(1, maxMultiplier) : currentFamily;
+            const activeFamilies = Array.from(selectedFamilies);
+            num1 = activeFamilies[getRandomInt(0, activeFamilies.length - 1)];
             num2 = getRandomInt(1, maxMultiplier);
             let product = num1 * num2;
             
