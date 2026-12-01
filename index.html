@@ -93,6 +93,7 @@
             justify-content: center;
             align-items: center;
             z-index: 1000;
+            padding: 20px;
         }
 
         .modal-content {
@@ -129,6 +130,17 @@
             border-radius: 8px;
             box-sizing: border-box;
         }
+
+        /* Break Timer Styles */
+        .break-timer-display {
+            font-size: 64px;
+            font-weight: bold;
+            font-family: monospace;
+            color: var(--gold);
+            margin: 16px 0;
+            letter-spacing: 2px;
+        }
+        .break-timer-display.done { color: var(--success); }
 
         /* Goal Banner */
         #goalBanner {
@@ -308,6 +320,18 @@
         </div>
     </div>
 
+    <!-- Break Timer Modal -->
+    <div class="modal-overlay" id="breakModal">
+        <div class="modal-content" style="text-align: center;">
+            <div class="modal-header" style="justify-content: center;">
+                <h2>🧘 Time for a Quick Break!</h2>
+            </div>
+            <p id="breakMessage" style="color: var(--text-muted); font-size: 16px; margin-bottom: 10px;"></p>
+            <div id="breakTimerDisplay" class="break-timer-display">2:00</div>
+            <button class="btn-submit" id="btnEndBreak" onclick="endBreakTimer()" style="margin-top: 16px;">Skip Break</button>
+        </div>
+    </div>
+
     <script>
         // State & Tracking
         let currentOperation = 'multiply';
@@ -315,7 +339,8 @@
         let correctAnswer = 0;
         let num1 = 0;
         let num2 = 0;
-        let maxMultiplier = 12; 
+        let maxMultiplier = 12;
+        let breakInterval = null;
         
         let stats = {
             solvedTotal: 0,
@@ -377,7 +402,6 @@
             goals.sessionStreak = parseInt(document.getElementById('settingSessionStreak').value);
             goals.breakStreak = parseInt(document.getElementById('settingBreakStreak').value);
             
-            // Remove any selected families higher than the new max
             for (let f of Array.from(selectedFamilies)) {
                 if (f > maxMultiplier) selectedFamilies.delete(f);
             }
@@ -416,7 +440,6 @@
 
         function toggleFamily(num) {
             if (selectedFamilies.has(num)) {
-                // Prevent deselecting the last remaining family
                 if (selectedFamilies.size > 1) {
                     selectedFamilies.delete(num);
                 }
@@ -592,12 +615,13 @@
                 if(stats.currentStreak > stats.bestStreak) stats.bestStreak = stats.currentStreak;
 
                 updateUI();
-                checkGoals();
-
+                
                 btn.innerText = "Next Problem";
                 btn.onclick = generateProblem;
                 inputEl.disabled = true;
                 btn.focus();
+
+                checkGoals();
             } else {
                 feedbackEl.innerText = "Not quite, try again! Keep it up.";
                 feedbackEl.className = "feedback-error";
@@ -622,6 +646,57 @@
             setTimeout(() => { banner.style.display = 'none'; }, 5000);
         }
 
+        // Break Timer Logic
+        function formatTime(totalSeconds) {
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        function startBreakTimer(message, durationSeconds) {
+            updateActiveTime();
+            stats.isPaused = true;
+
+            const modal = document.getElementById('breakModal');
+            const msgEl = document.getElementById('breakMessage');
+            const displayEl = document.getElementById('breakTimerDisplay');
+            const endBtn = document.getElementById('btnEndBreak');
+
+            let remaining = durationSeconds;
+            msgEl.innerText = message;
+            displayEl.innerText = formatTime(remaining);
+            displayEl.classList.remove('done');
+            endBtn.innerText = 'Skip Break';
+            modal.style.display = 'flex';
+            endBtn.focus();
+
+            if (breakInterval) clearInterval(breakInterval);
+            breakInterval = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    clearInterval(breakInterval);
+                    breakInterval = null;
+                    displayEl.innerText = "0:00";
+                    displayEl.classList.add('done');
+                    msgEl.innerText = "Break's over! Ready to jump back in?";
+                    endBtn.innerText = 'Back to Math!';
+                } else {
+                    displayEl.innerText = formatTime(remaining);
+                }
+            }, 1000);
+        }
+
+        function endBreakTimer() {
+            if (breakInterval) {
+                clearInterval(breakInterval);
+                breakInterval = null;
+            }
+            document.getElementById('breakModal').style.display = 'none';
+            stats.lastActiveTimestamp = Date.now();
+            stats.isPaused = false;
+            document.getElementById('submitBtn').focus();
+        }
+
         function checkGoals() {
             if(stats.solvedTotal === goals.sessionSolved) {
                 triggerGoalAlert(`🎉 Session Goal: ${goals.sessionSolved} solved! Amazing job!`);
@@ -631,10 +706,10 @@
 
             let breakTriggered = false;
             if(stats.streakSinceBreak === goals.breakStreak) {
-                triggerGoalAlert(`🎯 You hit a streak of ${goals.breakStreak}! Take a 2-minute stretch break!`);
+                startBreakTimer(`🎯 You hit a streak of ${goals.breakStreak}! Take a 2-minute stretch break.`, 120);
                 breakTriggered = true;
             } else if(stats.solvedSinceBreak === goals.breakSolved) {
-                triggerGoalAlert(`🛑 You've solved ${goals.breakSolved}! Stand up and shake it out for a minute!`);
+                startBreakTimer(`🛑 You've solved ${goals.breakSolved}! Stand up and shake it out for a minute.`, 60);
                 breakTriggered = true;
             }
 
@@ -658,8 +733,10 @@
                 updateActiveTime();
                 stats.isPaused = true;
             } else {
-                stats.lastActiveTimestamp = Date.now();
-                stats.isPaused = false;
+                if (document.getElementById('breakModal').style.display !== 'flex') {
+                    stats.lastActiveTimestamp = Date.now();
+                    stats.isPaused = false;
+                }
             }
         });
 
