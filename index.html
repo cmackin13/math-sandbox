@@ -128,7 +128,7 @@
             border-radius: 16px;
             padding: 24px;
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             max-height: 90vh;
             overflow-y: auto;
         }
@@ -184,13 +184,24 @@
             letter-spacing: 0.5px;
         }
 
+        .trophy-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 22px 0 12px 0;
+        }
         .trophy-section-title {
             font-size: 14px;
             font-weight: bold;
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            margin: 20px 0 12px 0;
+            margin: 0;
+        }
+        .badge-counter {
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--gold);
         }
 
         .mastery-grid {
@@ -252,7 +263,7 @@
             border-radius: 10px;
             padding: 12px;
             text-align: center;
-            opacity: 0.4;
+            opacity: 0.35;
             filter: grayscale(100%);
             transition: 0.2s;
         }
@@ -517,10 +528,15 @@
                 </div>
             </div>
 
-            <div class="trophy-section-title">💎 Number Family Mastery</div>
+            <div class="trophy-section-header">
+                <div class="trophy-section-title">💎 Number Family Mastery</div>
+            </div>
             <div class="mastery-grid" id="masteryGrid"></div>
 
-            <div class="trophy-section-title">🏅 Personal Badges</div>
+            <div class="trophy-section-header">
+                <div class="trophy-section-title">🏅 Personal Badges</div>
+                <div class="badge-counter" id="badgeCountLabel">0 / 35 Unlocked</div>
+            </div>
             <div class="badges-grid" id="badgesGrid"></div>
 
             <div style="text-align: center; border-top: 1px solid var(--border-color); padding-top: 12px;">
@@ -571,6 +587,10 @@
             attempts: 0,
             bestStreak: 0,
             totalTimeMs: 0,
+            noDotsSolved: 0,
+            varyBlankSolved: 0,
+            mixedSolved: 0,
+            musicSolved: 0,
             mastery: {} // { "4": { mult: [1,2...], div: [1,2...] } }
         };
 
@@ -593,6 +613,10 @@
                         attempts: parsed.attempts || 0,
                         bestStreak: parsed.bestStreak || 0,
                         totalTimeMs: parsed.totalTimeMs || 0,
+                        noDotsSolved: parsed.noDotsSolved || 0,
+                        varyBlankSolved: parsed.varyBlankSolved || 0,
+                        mixedSolved: parsed.mixedSolved || 0,
+                        musicSolved: parsed.musicSolved || 0,
                         mastery: parsed.mastery || {}
                     };
                 }
@@ -611,7 +635,17 @@
 
         function resetLifetimeProgress() {
             if (confirm("Are you sure you want to reset all lifetime stats, mastery, and badges on this device?")) {
-                lifetime = { solved: 0, attempts: 0, bestStreak: 0, totalTimeMs: 0, mastery: {} };
+                lifetime = {
+                    solved: 0,
+                    attempts: 0,
+                    bestStreak: 0,
+                    totalTimeMs: 0,
+                    noDotsSolved: 0,
+                    varyBlankSolved: 0,
+                    mixedSolved: 0,
+                    musicSolved: 0,
+                    mastery: {}
+                };
                 saveProgress();
                 updateUI();
                 buildFamilyList();
@@ -685,7 +719,7 @@
 
         function renderTrophiesModal() {
             document.getElementById('lifeTime').innerText = formatDuration(lifetime.totalTimeMs);
-            document.getElementById('lifeSolved').innerText = lifetime.solved;
+            document.getElementById('lifeSolved').innerText = lifetime.solved.toLocaleString();
             document.getElementById('lifeBestStreak').innerText = lifetime.bestStreak;
             const acc = lifetime.attempts > 0 ? Math.round((lifetime.solved / lifetime.attempts) * 100) : 0;
             document.getElementById('lifeAccuracy').innerText = `${acc}%`;
@@ -693,10 +727,14 @@
             // Render Family Mastery Grid
             const masteryGrid = document.getElementById('masteryGrid');
             masteryGrid.innerHTML = '';
+            let multMasteredCount = 0;
+            let divMasteredCount = 0;
             let diamondCount = 0;
 
             for (let i = 1; i <= maxMultiplier; i++) {
                 const m = getFamilyMastery(i);
+                if (m.multDone) multMasteredCount++;
+                if (m.divDone) divMasteredCount++;
                 if (m.diamond) diamondCount++;
 
                 const card = document.createElement('div');
@@ -709,15 +747,61 @@
                 masteryGrid.appendChild(card);
             }
 
-            // Render Personal Badges
+            const totalMins = Math.floor(lifetime.totalTimeMs / 60000);
+            const hasMinForAcc = lifetime.solved >= 25;
+
+            // Full 35-Badge Lineup
             const badges = [
-                { icon: '🌟', name: 'Warming Up', desc: 'Solve 10 problems', unlocked: lifetime.solved >= 10 },
+                // Volume (9)
+                { icon: '🌱', name: 'First Steps', desc: 'Solve 10 problems', unlocked: lifetime.solved >= 10 },
+                { icon: '⭐', name: 'Rising Star', desc: 'Solve 50 problems', unlocked: lifetime.solved >= 50 },
+                { icon: '💯', name: 'Century Club', desc: 'Solve 100 problems', unlocked: lifetime.solved >= 100 },
+                { icon: '🚀', name: 'Quarter K', desc: 'Solve 250 problems', unlocked: lifetime.solved >= 250 },
+                { icon: '🏅', name: 'Halfway Hero', desc: 'Solve 500 problems', unlocked: lifetime.solved >= 500 },
+                { icon: '🏆', name: 'Math Thousand', desc: 'Solve 1,000 problems', unlocked: lifetime.solved >= 1000 },
+                { icon: '🌟', name: 'Math Legend', desc: 'Solve 2,500 problems', unlocked: lifetime.solved >= 2500 },
+                { icon: '👑', name: 'Grand Calculator', desc: 'Solve 5,000 problems', unlocked: lifetime.solved >= 5000 },
+                { icon: '🌌', name: 'Sandbox Titan', desc: 'Solve 10,000 problems', unlocked: lifetime.solved >= 10000 },
+
+                // Accuracy (7)
+                { icon: '🎵', name: 'Finding the Rhythm', desc: '50%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 50 },
+                { icon: '✏️', name: 'Getting Sharper', desc: '60%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 60 },
+                { icon: '🏹', name: 'Solid Aim', desc: '70%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 70 },
+                { icon: '🎯', name: 'On Target', desc: '80%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 80 },
+                { icon: '📈', name: 'Mastery Pace', desc: '85%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 85 },
+                { icon: '🎖️', name: 'Sharp Shooter', desc: '90%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 90 },
+                { icon: '🔬', name: 'Laser Focus', desc: '95%+ accuracy (25+ solved)', unlocked: hasMinForAcc && acc >= 95 },
+
+                // Streaks (5)
+                { icon: '✨', name: 'Warm Streak', desc: 'Hit a streak of 5', unlocked: lifetime.bestStreak >= 5 },
                 { icon: '🔥', name: 'On Fire', desc: 'Hit a streak of 10', unlocked: lifetime.bestStreak >= 10 },
                 { icon: '⚡', name: 'Unstoppable', desc: 'Hit a streak of 25', unlocked: lifetime.bestStreak >= 25 },
-                { icon: '💯', name: 'Century Club', desc: '100 lifetime solved', unlocked: lifetime.solved >= 100 },
-                { icon: '🎯', name: 'Sharp Shooter', desc: '90%+ accuracy (25+ solved)', unlocked: lifetime.solved >= 25 && acc >= 90 },
-                { icon: '💎', name: 'First Diamond', desc: 'Master × & ÷ for a family', unlocked: diamondCount >= 1 }
+                { icon: '☄️', name: 'Supernova', desc: 'Hit a streak of 50', unlocked: lifetime.bestStreak >= 50 },
+                { icon: '🐉', name: 'Mythic Streak', desc: 'Hit a streak of 100', unlocked: lifetime.bestStreak >= 100 },
+
+                // Mastery (6)
+                { icon: '✖️', name: 'Multiplier', desc: 'Master × for any family', unlocked: multMasteredCount >= 1 },
+                { icon: '➗', name: 'Divider', desc: 'Master ÷ for any family', unlocked: divMasteredCount >= 1 },
+                { icon: '💎', name: 'First Diamond', desc: 'Master × & ÷ for 1 family', unlocked: diamondCount >= 1 },
+                { icon: '💍', name: 'Triple Threat', desc: 'Earn 3 Diamond families', unlocked: diamondCount >= 3 },
+                { icon: '💠', name: 'Halfway There', desc: 'Earn 6 Diamond families', unlocked: diamondCount >= 6 },
+                { icon: '🏆', name: 'Sandbox Champion', desc: `All ${maxMultiplier} Diamond families`, unlocked: diamondCount >= maxMultiplier },
+
+                // Lifetime Time (4)
+                { icon: '⏱️', name: 'Half Hour', desc: '30 mins lifetime practice', unlocked: totalMins >= 30 },
+                { icon: '⏰', name: 'Dedicated', desc: '1 hour lifetime practice', unlocked: totalMins >= 60 },
+                { icon: '⌛', name: 'Time Traveler', desc: '5 hours lifetime practice', unlocked: totalMins >= 300 },
+                { icon: '🕰️', name: 'Master of Time', desc: '10 hours lifetime practice', unlocked: totalMins >= 600 },
+
+                // Feature Challenges (4)
+                { icon: '🚲', name: 'No Training Wheels', desc: '25 solved without dots', unlocked: lifetime.noDotsSolved >= 25 },
+                { icon: '🕵️', name: 'Mystery Solver', desc: '25 solved with vary blank', unlocked: lifetime.varyBlankSolved >= 25 },
+                { icon: '🔀', name: 'Mix Master', desc: '50 solved in Mixed mode', unlocked: lifetime.mixedSolved >= 50 },
+                { icon: '🎧', name: 'Lo-Fi Scholar', desc: '50 solved with music on', unlocked: lifetime.musicSolved >= 50 }
             ];
+
+            const unlockedCount = badges.filter(b => b.unlocked).length;
+            document.getElementById('badgeCountLabel').innerText = `${unlockedCount} / ${badges.length} Unlocked`;
 
             const badgesGrid = document.getElementById('badgesGrid');
             badgesGrid.innerHTML = '';
@@ -982,6 +1066,12 @@
                 if (stats.currentStreak > lifetime.bestStreak) {
                     lifetime.bestStreak = stats.currentStreak;
                 }
+
+                // Track feature challenges
+                if (!document.getElementById('toggleDots').checked) lifetime.noDotsSolved++;
+                if (document.getElementById('toggleBlank').checked) lifetime.varyBlankSolved++;
+                if (currentOperation === 'mixed') lifetime.mixedSolved++;
+                if (isMusicPlaying) lifetime.musicSolved++;
 
                 recordMastery(num1, num2, currentOpUsed);
                 saveProgress();
