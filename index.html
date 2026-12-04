@@ -6,7 +6,7 @@
     <title>Math Sandbox</title>
     
     <!-- Desktop & Mobile Web Icons -->
-    <link rel="icon" type="image/png" href="icon.jpg">
+    <link rel="icon" type="image/jpeg" href="icon.jpg">
     <link rel="apple-touch-icon" href="icon.jpg">
     
     <style>
@@ -22,6 +22,7 @@
             --success: #22c55e;
             --error: #f97316;
             --gold: #fbbf24;
+            --diamond: #38bdf8;
         }
 
         body {
@@ -75,7 +76,7 @@
 
         .header-titles h1 { font-size: 20px; margin: 0 0 4px 0; color: var(--accent-blue); }
         .header-titles p { font-size: 13px; margin: 0; color: var(--text-muted); }
-        .header-stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .header-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
         .badge {
             background-color: var(--bg-main);
@@ -98,12 +99,16 @@
             cursor: pointer;
             transition: 0.2s;
             font-weight: bold;
+            font-size: 13px;
         }
         .btn-header:hover { background-color: var(--bg-input); }
         
         .btn-music { border-color: #a855f7; color: #a855f7; }
         .btn-music:hover { background-color: rgba(168, 85, 247, 0.1); }
         .btn-music.playing { background-color: #a855f7; color: white; }
+
+        .btn-trophies { border-color: var(--gold); color: var(--gold); }
+        .btn-trophies:hover { background-color: rgba(251, 191, 36, 0.1); }
 
         /* Modal Styles */
         .modal-overlay {
@@ -123,7 +128,7 @@
             border-radius: 16px;
             padding: 24px;
             width: 100%;
-            max-width: 500px;
+            max-width: 560px;
             max-height: 90vh;
             overflow-y: auto;
         }
@@ -151,6 +156,128 @@
             border-radius: 8px;
             box-sizing: border-box;
         }
+
+        /* Trophies & Mastery Styles */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+        }
+        .stat-card .stat-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .trophy-section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 20px 0 12px 0;
+        }
+
+        .mastery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .mastery-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .mastery-card.diamond {
+            border-color: var(--diamond);
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.9));
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+        .mastery-card-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+        .mastery-pill {
+            font-size: 11px;
+            padding: 3px 6px;
+            border-radius: 6px;
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+        }
+        .mastery-pill.done {
+            background-color: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+            font-weight: bold;
+        }
+        .mastery-card.diamond .mastery-pill.done {
+            background-color: rgba(56, 189, 248, 0.2);
+            color: var(--diamond);
+        }
+
+        .badges-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .achievement-card {
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            opacity: 0.4;
+            filter: grayscale(100%);
+            transition: 0.2s;
+        }
+        .achievement-card.unlocked {
+            opacity: 1;
+            filter: none;
+            border-color: var(--gold);
+            background-color: rgba(251, 191, 36, 0.06);
+        }
+        .achievement-icon { font-size: 26px; margin-bottom: 6px; }
+        .achievement-name { font-size: 13px; font-weight: bold; margin-bottom: 3px; }
+        .achievement-desc { font-size: 11px; color: var(--text-muted); }
+
+        .btn-danger {
+            background: none;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .btn-danger:hover { background-color: rgba(239, 68, 68, 0.1); }
 
         /* Break Timer Styles */
         .break-timer-display {
@@ -202,8 +329,10 @@
         .segment-btn.active { background-color: var(--bg-active-tab); color: var(--accent-blue); border-radius: 24px; }
         
         .family-list { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px; }
-        .family-btn { width: 40px; height: 40px; border-radius: 50%; background: none; border: 1px solid var(--border-color); color: var(--text-main); font-size: 14px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.2s;}
+        .family-btn { position: relative; width: 42px; height: 42px; border-radius: 50%; background: none; border: 1px solid var(--border-color); color: var(--text-main); font-size: 14px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.2s;}
         .family-btn.active { background-color: var(--bg-active-tab); border-color: var(--accent-blue); color: var(--accent-blue); }
+        .family-btn.diamond-mastered { border-color: var(--diamond); box-shadow: 0 0 8px rgba(56, 189, 248, 0.45); }
+        .family-btn.diamond-mastered::after { content: "💎"; position: absolute; top: -6px; right: -6px; font-size: 12px; }
 
         /* Toggles */
         .toggles-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
@@ -258,6 +387,7 @@
                     <div class="badge streak">Streak: <span id="uiStreak">0</span></div>
                     <div class="badge streak">Best: <span id="uiBest">0</span></div>
                     <button class="btn-header btn-music" id="btnToggleMusic" onclick="toggleMusic()">🎵 Music: Off</button>
+                    <button class="btn-header btn-trophies" onclick="toggleTrophiesModal(true)">🏆 Trophies</button>
                     <button class="btn-header" onclick="toggleModal(true)">⚙️ Settings</button>
                 </div>
             </div>
@@ -360,6 +490,45 @@
         </div>
     </div>
 
+    <!-- Trophies & Mastery Modal -->
+    <div class="modal-overlay" id="trophiesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏆 Trophies & Lifetime Stats</h2>
+                <button class="close-modal" onclick="toggleTrophiesModal(false)">&times;</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="lifeTime">0m</div>
+                    <div class="stat-label">Lifetime Time</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lifeSolved">0</div>
+                    <div class="stat-label">Lifetime Solved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lifeBestStreak" style="color: var(--gold);">0</div>
+                    <div class="stat-label">Best Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="lifeAccuracy" style="color: var(--success);">0%</div>
+                    <div class="stat-label">Total Accuracy</div>
+                </div>
+            </div>
+
+            <div class="trophy-section-title">💎 Number Family Mastery</div>
+            <div class="mastery-grid" id="masteryGrid"></div>
+
+            <div class="trophy-section-title">🏅 Personal Badges</div>
+            <div class="badges-grid" id="badgesGrid"></div>
+
+            <div style="text-align: center; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                <button class="btn-danger" onclick="resetLifetimeProgress()">Reset All Saved Progress</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Break Timer Modal -->
     <div class="modal-overlay" id="breakModal">
         <div class="modal-content" style="text-align: center;">
@@ -374,8 +543,11 @@
     </div>
 
     <script>
+        const STORAGE_KEY = 'mathSandboxProgress_v1';
+
         // State & Tracking
         let currentOperation = 'multiply';
+        let currentOpUsed = 'multiply';
         let selectedFamilies = new Set([4]);
         let correctAnswer = 0;
         let num1 = 0;
@@ -388,11 +560,18 @@
             solvedSinceBreak: 0,
             currentStreak: 0,
             streakSinceBreak: 0,
-            bestStreak: 0,
             totalActiveTimeMs: 0,
             lastActiveTimestamp: Date.now(),
             isPaused: false,
             timeGoalReached: false
+        };
+
+        let lifetime = {
+            solved: 0,
+            attempts: 0,
+            bestStreak: 0,
+            totalTimeMs: 0,
+            mastery: {} // { "4": { mult: [1,2...], div: [1,2...] } }
         };
 
         let goals = {
@@ -403,12 +582,63 @@
             breakStreak: 5
         };
 
+        // Load & Save Local Storage
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    lifetime = {
+                        solved: parsed.solved || 0,
+                        attempts: parsed.attempts || 0,
+                        bestStreak: parsed.bestStreak || 0,
+                        totalTimeMs: parsed.totalTimeMs || 0,
+                        mastery: parsed.mastery || {}
+                    };
+                }
+            } catch (e) {
+                console.error("Could not load saved progress:", e);
+            }
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(lifetime));
+            } catch (e) {
+                console.error("Could not save progress:", e);
+            }
+        }
+
+        function resetLifetimeProgress() {
+            if (confirm("Are you sure you want to reset all lifetime stats, mastery, and badges on this device?")) {
+                lifetime = { solved: 0, attempts: 0, bestStreak: 0, totalTimeMs: 0, mastery: {} };
+                saveProgress();
+                updateUI();
+                buildFamilyList();
+                renderTrophiesModal();
+            }
+        }
+
+        function getFamilyMastery(familyNum) {
+            const entry = lifetime.mastery[familyNum] || { mult: [], div: [] };
+            const multCount = entry.mult.filter(n => n <= maxMultiplier).length;
+            const divCount = entry.div.filter(n => n <= maxMultiplier).length;
+            const multDone = multCount >= maxMultiplier;
+            const divDone = divCount >= maxMultiplier;
+            return {
+                multCount,
+                divCount,
+                multDone,
+                divDone,
+                diamond: multDone && divDone
+            };
+        }
+
         // Music Player Logic
         let isMusicPlaying = false;
         function toggleMusic() {
             const music = document.getElementById('bgMusic');
             const btn = document.getElementById('btnToggleMusic');
-            
             music.volume = 0.3;
 
             if (isMusicPlaying) {
@@ -418,7 +648,7 @@
             } else {
                 music.play().catch(error => {
                     console.error("Audio playback failed.", error);
-                    alert("Audio couldn't play. Make sure you saved a file named 'lofi.mp3' in the same folder as this HTML file.");
+                    alert("Audio couldn't play. Make sure 'lofi.mp3' is in the same folder as index.html.");
                 });
                 btn.innerText = "🔊 Music: On";
                 btn.classList.add('playing');
@@ -428,12 +658,80 @@
 
         // UI Initialization
         function init() {
+            loadProgress();
+            updateUI();
             buildFamilyList();
             generateProblem();
-            setInterval(checkTimeGoal, 60000); 
+            setInterval(checkTimeGoal, 15000); 
         }
 
         function toggleModal(show) { document.getElementById('settingsModal').style.display = show ? 'flex' : 'none'; }
+
+        function toggleTrophiesModal(show) {
+            if (show) {
+                updateActiveTime();
+                renderTrophiesModal();
+            }
+            document.getElementById('trophiesModal').style.display = show ? 'flex' : 'none';
+        }
+
+        function formatDuration(ms) {
+            const totalMins = Math.floor(ms / 60000);
+            const hrs = Math.floor(totalMins / 60);
+            const mins = totalMins % 60;
+            if (hrs > 0) return `${hrs}h ${mins}m`;
+            return `${mins}m`;
+        }
+
+        function renderTrophiesModal() {
+            document.getElementById('lifeTime').innerText = formatDuration(lifetime.totalTimeMs);
+            document.getElementById('lifeSolved').innerText = lifetime.solved;
+            document.getElementById('lifeBestStreak').innerText = lifetime.bestStreak;
+            const acc = lifetime.attempts > 0 ? Math.round((lifetime.solved / lifetime.attempts) * 100) : 0;
+            document.getElementById('lifeAccuracy').innerText = `${acc}%`;
+
+            // Render Family Mastery Grid
+            const masteryGrid = document.getElementById('masteryGrid');
+            masteryGrid.innerHTML = '';
+            let diamondCount = 0;
+
+            for (let i = 1; i <= maxMultiplier; i++) {
+                const m = getFamilyMastery(i);
+                if (m.diamond) diamondCount++;
+
+                const card = document.createElement('div');
+                card.className = `mastery-card ${m.diamond ? 'diamond' : ''}`;
+                card.innerHTML = `
+                    <div class="mastery-card-title">${i}s ${m.diamond ? '💎' : ''}</div>
+                    <span class="mastery-pill ${m.multDone ? 'done' : ''}">× ${m.multCount}/${maxMultiplier} ${m.multDone ? '✓' : ''}</span>
+                    <span class="mastery-pill ${m.divDone ? 'done' : ''}">÷ ${m.divCount}/${maxMultiplier} ${m.divDone ? '✓' : ''}</span>
+                `;
+                masteryGrid.appendChild(card);
+            }
+
+            // Render Personal Badges
+            const badges = [
+                { icon: '🌟', name: 'Warming Up', desc: 'Solve 10 problems', unlocked: lifetime.solved >= 10 },
+                { icon: '🔥', name: 'On Fire', desc: 'Hit a streak of 10', unlocked: lifetime.bestStreak >= 10 },
+                { icon: '⚡', name: 'Unstoppable', desc: 'Hit a streak of 25', unlocked: lifetime.bestStreak >= 25 },
+                { icon: '💯', name: 'Century Club', desc: '100 lifetime solved', unlocked: lifetime.solved >= 100 },
+                { icon: '🎯', name: 'Sharp Shooter', desc: '90%+ accuracy (25+ solved)', unlocked: lifetime.solved >= 25 && acc >= 90 },
+                { icon: '💎', name: 'First Diamond', desc: 'Master × & ÷ for a family', unlocked: diamondCount >= 1 }
+            ];
+
+            const badgesGrid = document.getElementById('badgesGrid');
+            badgesGrid.innerHTML = '';
+            badges.forEach(b => {
+                const el = document.createElement('div');
+                el.className = `achievement-card ${b.unlocked ? 'unlocked' : ''}`;
+                el.innerHTML = `
+                    <div class="achievement-icon">${b.icon}</div>
+                    <div class="achievement-name">${b.name}</div>
+                    <div class="achievement-desc">${b.desc}</div>
+                `;
+                badgesGrid.appendChild(el);
+            });
+        }
 
         function saveSettings() {
             maxMultiplier = parseInt(document.getElementById('settingGrade').value);
@@ -459,7 +757,8 @@
             
             for (let i = 1; i <= maxMultiplier; i++) {
                 const btn = document.createElement('button');
-                btn.className = `family-btn ${selectedFamilies.has(i) ? 'active' : ''}`;
+                const m = getFamilyMastery(i);
+                btn.className = `family-btn ${selectedFamilies.has(i) ? 'active' : ''} ${m.diamond ? 'diamond-mastered' : ''}`;
                 btn.dataset.family = i;
                 btn.innerText = `${i}s`;
                 btn.onclick = () => toggleFamily(i);
@@ -503,7 +802,9 @@
             const buttons = document.querySelectorAll('#familyList .family-btn[data-family]');
             buttons.forEach(btn => {
                 const val = parseInt(btn.dataset.family, 10);
+                const m = getFamilyMastery(val);
                 btn.classList.toggle('active', selectedFamilies.has(val));
+                btn.classList.toggle('diamond-mastered', m.diamond);
             });
 
             const allBtn = document.getElementById('allFamilyBtn');
@@ -535,7 +836,7 @@
             document.getElementById('submitBtn').innerText = 'Check Answer';
             document.getElementById('submitBtn').onclick = checkAnswer;
 
-            let opToUse = currentOperation === 'mixed' ? (Math.random() > 0.5 ? 'multiply' : 'divide') : currentOperation;
+            currentOpUsed = currentOperation === 'mixed' ? (Math.random() > 0.5 ? 'multiply' : 'divide') : currentOperation;
             const varyBlank = document.getElementById('toggleBlank').checked;
             
             const activeFamilies = Array.from(selectedFamilies);
@@ -546,7 +847,7 @@
             const eqArea = document.getElementById('equationArea');
             eqArea.innerHTML = '';
 
-            if (opToUse === 'multiply') {
+            if (currentOpUsed === 'multiply') {
                 correctAnswer = product;
                 if (varyBlank) {
                     const pos = getRandomInt(1, 3);
@@ -631,6 +932,27 @@
             }
         }
 
+        function recordMastery(family, factor, op) {
+            const before = getFamilyMastery(family);
+            if (!lifetime.mastery[family]) {
+                lifetime.mastery[family] = { mult: [], div: [] };
+            }
+            const list = op === 'multiply' ? lifetime.mastery[family].mult : lifetime.mastery[family].div;
+            if (!list.includes(factor)) {
+                list.push(factor);
+            }
+            const after = getFamilyMastery(family);
+
+            if (!before.diamond && after.diamond) {
+                triggerGoalAlert(`💎 DIAMOND MASTERY UNLOCKED for the ${family}s family!`);
+                updateFamilyUI();
+            } else if (!before.multDone && after.multDone) {
+                triggerGoalAlert(`⭐ Multiplication Mastered for the ${family}s family!`);
+            } else if (!before.divDone && after.divDone) {
+                triggerGoalAlert(`⭐ Division Mastered for the ${family}s family!`);
+            }
+        }
+
         function checkAnswer() {
             const inputEl = document.getElementById('answerInput');
             if(!inputEl) return;
@@ -645,6 +967,8 @@
                 return;
             }
 
+            lifetime.attempts++;
+
             if (userAnswer === correctAnswer) {
                 feedbackEl.innerText = "Great job! 🔥";
                 feedbackEl.className = "feedback-correct";
@@ -653,8 +977,14 @@
                 stats.solvedSinceBreak++;
                 stats.currentStreak++;
                 stats.streakSinceBreak++;
-                if(stats.currentStreak > stats.bestStreak) stats.bestStreak = stats.currentStreak;
 
+                lifetime.solved++;
+                if (stats.currentStreak > lifetime.bestStreak) {
+                    lifetime.bestStreak = stats.currentStreak;
+                }
+
+                recordMastery(num1, num2, currentOpUsed);
+                saveProgress();
                 updateUI();
                 
                 btn.innerText = "Next Problem";
@@ -668,6 +998,7 @@
                 feedbackEl.className = "feedback-error";
                 stats.currentStreak = 0; 
                 stats.streakSinceBreak = 0; 
+                saveProgress();
                 updateUI();
                 inputEl.value = '';
                 inputEl.focus();
@@ -677,7 +1008,7 @@
         function updateUI() {
             document.getElementById('uiSolved').innerText = stats.solvedTotal;
             document.getElementById('uiStreak').innerText = stats.currentStreak;
-            document.getElementById('uiBest').innerText = stats.bestStreak;
+            document.getElementById('uiBest').innerText = lifetime.bestStreak;
         }
 
         function triggerGoalAlert(message) {
@@ -764,8 +1095,11 @@
         function updateActiveTime() {
             if (!stats.isPaused) {
                 const now = Date.now();
-                stats.totalActiveTimeMs += (now - stats.lastActiveTimestamp);
+                const delta = now - stats.lastActiveTimestamp;
+                stats.totalActiveTimeMs += delta;
+                lifetime.totalTimeMs += delta;
                 stats.lastActiveTimestamp = now;
+                saveProgress();
             }
         }
 
@@ -780,6 +1114,8 @@
                 }
             }
         });
+
+        window.addEventListener("beforeunload", updateActiveTime);
 
         function checkTimeGoal() {
             updateActiveTime();
